@@ -1,0 +1,5 @@
+Auxiliary check only: TypeScript 5.9.3 with legacy SDK 54 dependencies.
+NOT a successful SDK 57 build. Missing packages were not replaced with app stubs.
+
+src/services/imageService.ts(1,30): error TS2307: Cannot find module 'expo-image-picker' or its corresponding type declarations.
+src/services/imageService.ts(2,46): error TS2307: Cannot find module 'expo-image-manipulator' or its corresponding type declarations.

@@ -1,0 +1,386 @@
+
+> mapeei@1.0.0 test
+> node scripts/test-unit.cjs
+
+TAP version 13
+# Subtest: normaliza e-mail
+ok 1 - normaliza e-mail
+  ---
+  duration_ms: 1.088514
+  type: 'test'
+  ...
+# Subtest: recusa e-mail invalido
+ok 2 - recusa e-mail invalido
+  ---
+  duration_ms: 0.277141
+  type: 'test'
+  ...
+# Subtest: recusa e-mail com espacos
+ok 3 - recusa e-mail com espacos
+  ---
+  duration_ms: 0.104084
+  type: 'test'
+  ...
+# Subtest: senha minima
+ok 4 - senha minima
+  ---
+  duration_ms: 0.104505
+  type: 'test'
+  ...
+# Subtest: senha maxima
+ok 5 - senha maxima
+  ---
+  duration_ms: 0.164774
+  type: 'test'
+  ...
+# Subtest: senha valida
+ok 6 - senha valida
+  ---
+  duration_ms: 0.23602
+  type: 'test'
+  ...
+# Subtest: texto remove espacos
+ok 7 - texto remove espacos
+  ---
+  duration_ms: 0.110824
+  type: 'test'
+  ...
+# Subtest: recusa texto vazio
+ok 8 - recusa texto vazio
+  ---
+  duration_ms: 0.084865
+  type: 'test'
+  ...
+# Subtest: recusa texto longo
+ok 9 - recusa texto longo
+  ---
+  duration_ms: 0.232896
+  type: 'test'
+  ...
+# Subtest: aceita mensagem no limite
+ok 10 - aceita mensagem no limite
+  ---
+  duration_ms: 0.300856
+  type: 'test'
+  ...
+# Subtest: conversa tem ID simetrico
+ok 11 - conversa tem ID simetrico
+  ---
+  duration_ms: 0.226245
+  type: 'test'
+  ...
+# Subtest: conversa tem ordem canonica
+ok 12 - conversa tem ordem canonica
+  ---
+  duration_ms: 0.079187
+  type: 'test'
+  ...
+# Subtest: nao conversa consigo
+ok 13 - nao conversa consigo
+  ---
+  duration_ms: 0.077174
+  type: 'test'
+  ...
+# Subtest: nao permite separador no UID
+ok 14 - nao permite separador no UID
+  ---
+  duration_ms: 0.066629
+  type: 'test'
+  ...
+# Subtest: nao permite barra no UID
+ok 15 - nao permite barra no UID
+  ---
+  duration_ms: 0.06709
+  type: 'test'
+  ...
+# Subtest: nao permite UID vazio
+ok 16 - nao permite UID vazio
+  ---
+  duration_ms: 0.0602
+  type: 'test'
+  ...
+# Subtest: nao permite UID ausente
+ok 17 - nao permite UID ausente
+  ---
+  duration_ms: 0.056744
+  type: 'test'
+  ...
+# Subtest: UID longo rejeitado
+ok 18 - UID longo rejeitado
+  ---
+  duration_ms: 0.069483
+  type: 'test'
+  ...
+# Subtest: foto nula remove avatar
+ok 19 - foto nula remove avatar
+  ---
+  duration_ms: 0.100699
+  type: 'test'
+  ...
+# Subtest: avatar jpeg valido
+ok 20 - avatar jpeg valido
+  ---
+  duration_ms: 0.110013
+  type: 'test'
+  ...
+# Subtest: avatar png valido
+ok 21 - avatar png valido
+  ---
+  duration_ms: 0.074311
+  type: 'test'
+  ...
+# Subtest: avatar webp valido
+ok 22 - avatar webp valido
+  ---
+  duration_ms: 0.041631
+  type: 'test'
+  ...
+# Subtest: recusa URL em lugar de Base64
+ok 23 - recusa URL em lugar de Base64
+  ---
+  duration_ms: 0.071506
+  type: 'test'
+  ...
+# Subtest: recusa SVG em Base64
+ok 24 - recusa SVG em Base64
+  ---
+  duration_ms: 0.060409
+  type: 'test'
+  ...
+# Subtest: recusa Base64 vazio
+ok 25 - recusa Base64 vazio
+  ---
+  duration_ms: 0.059098
+  type: 'test'
+  ...
+# Subtest: limita tamanho do avatar
+ok 26 - limita tamanho do avatar
+  ---
+  duration_ms: 0.070365
+  type: 'test'
+  ...
+# Subtest: aceita avatar exatamente no limite
+ok 27 - aceita avatar exatamente no limite
+  ---
+  duration_ms: 0.29681
+  type: 'test'
+  ...
+# Subtest: migra JPEG legado
+ok 28 - migra JPEG legado
+  ---
+  duration_ms: 0.120389
+  type: 'test'
+  ...
+# Subtest: migra PNG legado
+ok 29 - migra PNG legado
+  ---
+  duration_ms: 0.060951
+  type: 'test'
+  ...
+# Subtest: migra WebP legado
+ok 30 - migra WebP legado
+  ---
+  duration_ms: 0.110153
+  type: 'test'
+  ...
+# Subtest: foto invalida nao quebra perfil antigo
+ok 31 - foto invalida nao quebra perfil antigo
+  ---
+  duration_ms: 0.069904
+  type: 'test'
+  ...
+# Subtest: foto muito grande recebe fallback
+ok 32 - foto muito grande recebe fallback
+  ---
+  duration_ms: 0.127079
+  type: 'test'
+  ...
+# Subtest: busca ignora acentos
+ok 33 - busca ignora acentos
+  ---
+  duration_ms: 0.138805
+  type: 'test'
+  ...
+# Subtest: iniciais primeiro e ultimo nome
+ok 34 - iniciais primeiro e ultimo nome
+  ---
+  duration_ms: 0.193938
+  type: 'test'
+  ...
+# Subtest: iniciais fallback
+ok 35 - iniciais fallback
+  ---
+  duration_ms: 0.062893
+  type: 'test'
+  ...
+# Subtest: contador indefinido vira zero
+ok 36 - contador indefinido vira zero
+  ---
+  duration_ms: 0.107709
+  type: 'test'
+  ...
+# Subtest: contador negativo nao propaga
+ok 37 - contador negativo nao propaga
+  ---
+  duration_ms: 0.059999
+  type: 'test'
+  ...
+# Subtest: contador fracionario nao propaga
+ok 38 - contador fracionario nao propaga
+  ---
+  duration_ms: 0.04712
+  type: 'test'
+  ...
+# Subtest: contador valido preservado
+ok 39 - contador valido preservado
+  ---
+  duration_ms: 0.05367
+  type: 'test'
+  ...
+# Subtest: data invalida nao derruba tela
+ok 40 - data invalida nao derruba tela
+  ---
+  duration_ms: 0.06705
+  type: 'test'
+  ...
+# Subtest: timestamp valido
+ok 41 - timestamp valido
+  ---
+  duration_ms: 0.072778
+  type: 'test'
+  ...
+# Subtest: timestamp que lanca erro
+ok 42 - timestamp que lanca erro
+  ---
+  duration_ms: 0.071086
+  type: 'test'
+  ...
+# Subtest: tempo relativo faltando
+ok 43 - tempo relativo faltando
+  ---
+  duration_ms: 0.349688
+  type: 'test'
+  ...
+# Subtest: hora sem timestamp e pendente
+ok 44 - hora sem timestamp e pendente
+  ---
+  duration_ms: 0.161279
+  type: 'test'
+  ...
+# Subtest: erros de senha nao revelam conta
+ok 45 - erros de senha nao revelam conta
+  ---
+  duration_ms: 0.115581
+  type: 'test'
+  ...
+# Subtest: erro ausente tem fallback
+ok 46 - erro ausente tem fallback
+  ---
+  duration_ms: 0.054891
+  type: 'test'
+  ...
+# Subtest: publicacao usa UID autenticado e contadores zerados
+ok 47 - publicacao usa UID autenticado e contadores zerados
+  ---
+  duration_ms: 93.306026
+  type: 'test'
+  ...
+# Subtest: comentario e contador sao gravados na mesma transacao
+ok 48 - comentario e contador sao gravados na mesma transacao
+  ---
+  duration_ms: 48.629504
+  type: 'test'
+  ...
+# Subtest: retry do comentario nao duplica nem incrementa contador
+ok 49 - retry do comentario nao duplica nem incrementa contador
+  ---
+  duration_ms: 38.53843
+  type: 'test'
+  ...
+# Subtest: ID de comentario ja usado nao aceita texto diferente
+ok 50 - ID de comentario ja usado nao aceita texto diferente
+  ---
+  duration_ms: 47.57504
+  type: 'test'
+  ...
+# Subtest: curtida alterna documento e contador sem ficar negativo
+ok 51 - curtida alterna documento e contador sem ficar negativo
+  ---
+  duration_ms: 26.109679
+  type: 'test'
+  ...
+# Subtest: contadores ausentes no legado iniciam em zero
+ok 52 - contadores ausentes no legado iniciam em zero
+  ---
+  duration_ms: 30.042862
+  type: 'test'
+  ...
+# Subtest: abrir chat dos dois lados retorna um unico documento
+ok 53 - abrir chat dos dois lados retorna um unico documento
+  ---
+  duration_ms: 34.64793
+  type: 'test'
+  ...
+# Subtest: mensagem e resumo sao gravados juntos
+ok 54 - mensagem e resumo sao gravados juntos
+  ---
+  duration_ms: 30.073928
+  type: 'test'
+  ...
+# Subtest: retry da mensagem nao duplica
+ok 55 - retry da mensagem nao duplica
+  ---
+  duration_ms: 22.173561
+  type: 'test'
+  ...
+# Subtest: servico rejeita envio por nao participante
+ok 56 - servico rejeita envio por nao participante
+  ---
+  duration_ms: 23.88561
+  type: 'test'
+  ...
+# Subtest: leitura referencia mensagem vista, nunca horario futuro do commit
+ok 57 - leitura referencia mensagem vista, nunca horario futuro do commit
+  ---
+  duration_ms: 28.223233
+  type: 'test'
+  ...
+# Subtest: perfil salva foto no usuario e replica somente campos publicos
+ok 58 - perfil salva foto no usuario e replica somente campos publicos
+  ---
+  duration_ms: 23.951439
+  type: 'test'
+  ...
+# Subtest: migracao preserva campos legados sem expor CPF ou e-mail
+ok 59 - migracao preserva campos legados sem expor CPF ou e-mail
+  ---
+  duration_ms: 27.269389
+  type: 'test'
+  ...
+# Subtest: novo login nao regrava perfil ja sincronizado
+ok 60 - novo login nao regrava perfil ja sincronizado
+  ---
+  duration_ms: 23.541816
+  type: 'test'
+  ...
+# Subtest: servicos exigem autenticacao
+ok 61 - servicos exigem autenticacao
+  ---
+  duration_ms: 25.799289
+  type: 'test'
+  ...
+# Subtest: remover foto nao ressuscita avatarBase64 legado no proximo login
+ok 62 - remover foto nao ressuscita avatarBase64 legado no proximo login
+  ---
+  duration_ms: 18.695979
+  type: 'test'
+  ...
+1..62
+# tests 62
+# suites 0
+# pass 62
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 577.056583

@@ -1,0 +1,203 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function owner(uid) { return signedIn() && request.auth.uid == uid; }
+    function validUid(uid) { return uid is string && uid.matches('^[A-Za-z0-9_-]{1,128}$'); }
+    function text(value, min, max) {
+      return value is string && value.size() >= min && value.size() <= max && value.trim().size() >= min;
+    }
+    function validPhoto(value) {
+      return value == null || (value is string && value.size() <= 180000 &&
+        value.matches('^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$'));
+    }
+    function publicProfileMatches(uid, nome, foto) {
+      let p = getAfter(/databases/$(database)/documents/perfisPublicos/$(uid)).data;
+      return p.uid == uid && p.nome == nome && p.fotoBase64 == foto;
+    }
+    function validPrivateProfile(d, uid) {
+      return d.uid == uid && text(d.nome, 2, 80) && text(d.email, 3, 254)
+        && d.email == request.auth.token.email && validPhoto(d.fotoBase64)
+        && d.regiao is string && d.regiao.size() <= 80
+        && d.atualizadoEm == request.time
+        && publicProfileMatches(uid, d.nome, d.fotoBase64);
+    }
+    function publicReady() {
+      return signedIn() && exists(/databases/$(database)/documents/perfisPublicos/$(request.auth.uid));
+    }
+
+    // Private document: NEVER make the whole usuarios collection public.
+    match /usuarios/{uid} {
+      allow read: if owner(uid);
+      allow create: if owner(uid)
+        && request.resource.data.keys().hasOnly(['uid','nome','email','fotoBase64','regiao','criadoEm','atualizadoEm'])
+        && request.resource.data.criadoEm == request.time && validPrivateProfile(request.resource.data, uid);
+      // Unknown legacy fields remain untouched. New writes cannot add arbitrary roles or fields.
+      allow update: if owner(uid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['uid','nome','email','fotoBase64','regiao','atualizadoEm'])
+        && validPrivateProfile(request.resource.data, uid);
+      allow delete: if false;
+
+      match /favoritos/{id} {
+        allow read, delete: if owner(uid);
+        allow create: if owner(uid)
+          && request.resource.data.keys().hasOnly(['tipo','refId','titulo','criadoEm'])
+          && request.resource.data.tipo in ['regiao','forum']
+          && text(request.resource.data.refId, 1, 128) && text(request.resource.data.titulo, 1, 120)
+          && id == request.resource.data.tipo + '_' + request.resource.data.refId
+          && request.resource.data.criadoEm == request.time;
+        allow update: if false;
+      }
+      match /bloqueados/{other} {
+        allow read, delete: if owner(uid);
+        allow create: if owner(uid) && validUid(other) && other != uid
+          && request.resource.data.keys().hasOnly(['uid','criadoEm'])
+          && request.resource.data.uid == other && request.resource.data.criadoEm == request.time;
+        allow update: if false;
+      }
+    }
+
+    // Safe display projection: authenticated members see only name and photo.
+    match /perfisPublicos/{uid} {
+      allow read: if signedIn();
+      allow create, update: if owner(uid)
+        && request.resource.data.keys().hasOnly(['uid','nome','fotoBase64','atualizadoEm'])
+        && request.resource.data.uid == uid && text(request.resource.data.nome, 2, 80)
+        && validPhoto(request.resource.data.fotoBase64) && request.resource.data.atualizadoEm == request.time
+        && getAfter(/databases/$(database)/documents/usuarios/$(uid)).data.nome == request.resource.data.nome
+        && getAfter(/databases/$(database)/documents/usuarios/$(uid)).data.fotoBase64 == request.resource.data.fotoBase64;
+      allow delete: if false;
+    }
+
+    function validPostContent(d) {
+      return text(d.titulo, 3, 120) && text(d.texto, 1, 5000)
+        && d.categoria in ['Geral','Moradia','Segurança','Transporte','Lazer','Custo de vida']
+        && d.regiao is string && d.regiao.size() <= 80;
+    }
+    match /forum/{postId} {
+      allow read: if signedIn();
+      allow create: if publicReady()
+        && request.resource.data.keys().hasOnly(['titulo','texto','categoria','regiao','autorId','criadoEm','ultimaAtividade','totalComentarios','totalCurtidas','ultimoComentarioId','ultimaCurtidaUid'])
+        && request.resource.data.autorId == request.auth.uid && validPostContent(request.resource.data)
+        && request.resource.data.criadoEm == request.time && request.resource.data.ultimaAtividade == request.time
+        && request.resource.data.totalComentarios == 0 && request.resource.data.totalCurtidas == 0
+        && request.resource.data.ultimoComentarioId == null && request.resource.data.ultimaCurtidaUid == null;
+
+      function editingOwnPost() {
+        return resource.data.get('autorId', '') == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['titulo','texto','categoria','regiao','editadoEm'])
+          && validPostContent(request.resource.data) && request.resource.data.editadoEm == request.time;
+      }
+      function commentCounter() {
+        let after = request.resource.data;
+        let rawId = after.get('ultimoComentarioId', '');
+        let id = rawId is string && rawId.size() > 0 ? rawId : '_invalid';
+        let path = /databases/$(database)/documents/forum/$(postId)/comentarios/$(id);
+        return after.diff(resource.data).affectedKeys().hasOnly(['totalComentarios','ultimaAtividade','ultimoComentarioId'])
+          && id != '_invalid' && id.size() <= 128
+          && after.totalComentarios is int && after.totalComentarios >= 1
+          && after.totalComentarios == resource.data.get('totalComentarios', 0) + 1
+          && after.ultimaAtividade == request.time && !exists(path)
+          && getAfter(path).data.autorId == request.auth.uid && getAfter(path).data.criadoEm == request.time;
+      }
+      function likeCounter() {
+        let after = request.resource.data;
+        let path = /databases/$(database)/documents/forum/$(postId)/curtidas/$(request.auth.uid);
+        let oldCount = resource.data.get('totalCurtidas', 0);
+        return after.diff(resource.data).affectedKeys().hasOnly(['totalCurtidas','ultimaCurtidaUid'])
+          && after.get('ultimaCurtidaUid', '') == request.auth.uid && after.totalCurtidas is int && after.totalCurtidas >= 0
+          && ((!exists(path) && existsAfter(path) && after.totalCurtidas == oldCount + 1)
+            || (exists(path) && !existsAfter(path) && after.totalCurtidas == oldCount - 1));
+      }
+      allow update: if signedIn() && (editingOwnPost() || commentCounter() || likeCounter());
+      allow delete: if false;
+
+      match /comentarios/{commentId} {
+        allow read: if signedIn();
+        allow create: if publicReady()
+          && request.resource.data.keys().hasOnly(['autorId','texto','criadoEm'])
+          && request.resource.data.autorId == request.auth.uid && text(request.resource.data.texto, 1, 2000)
+          && request.resource.data.criadoEm == request.time
+          && getAfter(/databases/$(database)/documents/forum/$(postId)).data.ultimoComentarioId == commentId
+          && getAfter(/databases/$(database)/documents/forum/$(postId)).data.totalComentarios ==
+            get(/databases/$(database)/documents/forum/$(postId)).data.get('totalComentarios', 0) + 1;
+        allow update, delete: if false;
+      }
+      match /curtidas/{uid} {
+        allow get: if owner(uid);
+        allow list: if false;
+        function counterMatches(delta) {
+          let before = get(/databases/$(database)/documents/forum/$(postId)).data;
+          let after = getAfter(/databases/$(database)/documents/forum/$(postId)).data;
+          return after.ultimaCurtidaUid == uid && after.totalCurtidas == before.get('totalCurtidas', 0) + delta;
+        }
+        allow create: if owner(uid) && publicReady()
+          && request.resource.data.keys().hasOnly(['usuarioId','criadoEm'])
+          && request.resource.data.usuarioId == uid && request.resource.data.criadoEm == request.time
+          && counterMatches(1);
+        allow delete: if owner(uid) && counterMatches(-1);
+        allow update: if false;
+      }
+    }
+
+    function member(d) { return signedIn() && request.auth.uid in d.participantes; }
+    function notBlocked(d) {
+      let a = d.participantes[0]; let b = d.participantes[1];
+      return !exists(/databases/$(database)/documents/usuarios/$(a)/bloqueados/$(b))
+        && !exists(/databases/$(database)/documents/usuarios/$(b)/bloqueados/$(a));
+    }
+    function conversation(id) { return get(/databases/$(database)/documents/conversas/$(id)).data; }
+    match /conversas/{id} {
+      // The narrowly-scoped missing-document read makes an idempotent first-open transaction possible.
+      allow get: if signedIn() && (exists(/databases/$(database)/documents/conversas/$(id))
+        ? member(resource.data) : (id.split(':').size() == 2 && request.auth.uid in id.split(':')));
+      allow list: if member(resource.data);
+      allow create: if publicReady()
+        && request.resource.data.keys().hasOnly(['participantes','criadoEm','atualizadoEm','ultimaMensagem','ultimaMensagemAutorId','ultimaMensagemId'])
+        && request.resource.data.participantes is list && request.resource.data.participantes.size() == 2
+        && validUid(request.resource.data.participantes[0]) && validUid(request.resource.data.participantes[1])
+        && request.resource.data.participantes[0] < request.resource.data.participantes[1]
+        && id == request.resource.data.participantes[0] + ':' + request.resource.data.participantes[1]
+        && member(request.resource.data) && notBlocked(request.resource.data)
+        && exists(/databases/$(database)/documents/perfisPublicos/$(request.resource.data.participantes[0]))
+        && exists(/databases/$(database)/documents/perfisPublicos/$(request.resource.data.participantes[1]))
+        && request.resource.data.criadoEm == request.time && request.resource.data.atualizadoEm == request.time
+        && request.resource.data.ultimaMensagem == '' && request.resource.data.ultimaMensagemAutorId == '' && request.resource.data.ultimaMensagemId == '';
+      function updatingSummary() {
+        let d = request.resource.data;
+        let messageId = d.ultimaMensagemId;
+        let path = /databases/$(database)/documents/conversas/$(id)/mensagens/$(messageId);
+        return d.diff(resource.data).affectedKeys().hasOnly(['ultimaMensagem','ultimaMensagemAutorId','ultimaMensagemId','atualizadoEm'])
+          && text(d.ultimaMensagem, 1, 4000) && text(messageId, 1, 128)
+          && d.ultimaMensagemAutorId == request.auth.uid && d.atualizadoEm == request.time
+          && !exists(path) && getAfter(path).data.autorId == request.auth.uid
+          && getAfter(path).data.texto == d.ultimaMensagem && getAfter(path).data.criadoEm == request.time;
+      }
+      allow update: if member(resource.data) && notBlocked(resource.data) && updatingSummary();
+      allow delete: if false;
+
+      match /mensagens/{messageId} {
+        allow read: if member(conversation(id));
+        allow create: if member(conversation(id)) && notBlocked(conversation(id))
+          && request.resource.data.keys().hasOnly(['autorId','texto','criadoEm'])
+          && request.resource.data.autorId == request.auth.uid && text(request.resource.data.texto, 1, 4000)
+          && request.resource.data.criadoEm == request.time
+          && getAfter(/databases/$(database)/documents/conversas/$(id)).data.ultimaMensagemId == messageId
+          && getAfter(/databases/$(database)/documents/conversas/$(id)).data.ultimaMensagemAutorId == request.auth.uid
+          && getAfter(/databases/$(database)/documents/conversas/$(id)).data.ultimaMensagem == request.resource.data.texto;
+        allow update, delete: if false;
+      }
+      match /leituras/{uid} {
+        allow read: if member(conversation(id));
+        allow create, update: if owner(uid) && member(conversation(id))
+          && request.resource.data.keys().hasOnly(['lidoEm','mensagemId'])
+          && text(request.resource.data.mensagemId, 1, 128)
+          && request.resource.data.lidoEm is timestamp && request.resource.data.lidoEm <= request.time
+          && get(/databases/$(database)/documents/conversas/$(id)/mensagens/$(request.resource.data.mensagemId)).data.criadoEm == request.resource.data.lidoEm
+          && (!exists(/databases/$(database)/documents/conversas/$(id)/leituras/$(uid)) || request.resource.data.lidoEm >= resource.data.lidoEm);
+        allow delete: if false;
+      }
+    }
+    match /{document=**} { allow read, write: if false; }
+  }
+}
