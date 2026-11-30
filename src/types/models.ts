@@ -69,3 +69,38 @@ export interface Regiao {
   nome: string;
   subtitulo: string;
 }
+
+export type { CategoriaOcorrencia } from '@/features/explorar/categorias';
+import type { CategoriaOcorrencia } from '@/features/explorar/categorias';
+
+export type RaioOcorrencia = 50 | 100 | 250 | 500;
+
+export const RAIOS_DISPONIVEIS: readonly RaioOcorrencia[] = [50, 100, 250, 500] as const;
+
+export interface Ocorrencia {
+  id: string;
+  autorId: string; // auth.uid
+  titulo: string; // 3–80 caracteres
+  descricao: string; // 0–280
+  referencia: string; // texto livre, ex.: "310 Norte" (0–80)
+  categoria: CategoriaOcorrencia;
+  latitude: number;
+  longitude: number;
+  geohash: string;
+  raioMetros: RaioOcorrencia;
+  status: 'ativa' | 'resolvida';
+  confirmacoes: number; // inicia em 0
+  criadoEm: Timestamp | null; // serverTimestamp()
+  expiraEm: Timestamp | null; // criadoEm + 72h
+}
+
+export interface CriarOcorrenciaInput {
+  titulo: string;
+  descricao?: string;
+  referencia?: string;
+  categoria: CategoriaOcorrencia;
+  latitude: number;
+  longitude: number;
+  raioMetros: RaioOcorrencia;
+}
+

@@ -7,6 +7,7 @@ import {
 } from 'firebase/auth';
 import { auth } from './firebase/auth';
 import { profileService } from './profileService';
+import { notificationService } from './notifications/notificationService';
 import { validarEmail, validarSenha, textoObrigatorio, LIMITES } from '@/utils/validation';
 
 export const authService = {
@@ -26,7 +27,14 @@ export const authService = {
   recuperarSenha(email: string) {
     return sendPasswordResetEmail(auth, validarEmail(email));
   },
-  logout() {
+  async logout() {
+    if (auth.currentUser?.uid) {
+      try {
+        await notificationService.desativarDispositivo(auth.currentUser.uid);
+      } catch {
+        // Não-bloqueante
+      }
+    }
     return signOut(auth);
   },
 };

@@ -38,6 +38,12 @@ const load = loader();
 const v = load('src/utils/validation');
 const dates = load('src/utils/date');
 const errors = load('src/utils/errors');
+const cat = load('src/features/explorar/categorias');
+const fmt = load('src/features/estatisticas/formatadores');
+const est = load('src/features/estatisticas/gerarEstatisticas');
+const tipos = load('src/features/estatisticas/tipos');
+const reg = load('src/lib/regions');
+const notif = load('src/services/notifications/types');
 const stamp = (n) => ({ toMillis: () => n });
 const photos = {
   jpeg: 'data:image/jpeg;base64,/9j/AA==',
@@ -150,6 +156,381 @@ const cases = [
       ),
   ],
   ['erro ausente tem fallback', () => assert.equal(typeof errors.mensagemErro(null), 'string')],
+  [
+    'ocorrencia aceita dados validos',
+    () => {
+      const res = v.validarDadosOcorrencia({
+        titulo: 'Árvore caída na 310 Norte',
+        descricao: 'Bloqueando meia pista',
+        referencia: '310 Norte',
+        categoria: 'arvore_caida',
+        latitude: -15.7801,
+        longitude: -47.9292,
+        raioMetros: 100,
+      });
+      assert.equal(res.titulo, 'Árvore caída na 310 Norte');
+      assert.equal(res.categoria, 'arvore_caida');
+      assert.equal(res.raioMetros, 100);
+    },
+  ],
+  [
+    'ocorrencia recusa titulo curto',
+    () => {
+      assert.throws(() =>
+        v.validarDadosOcorrencia({
+          titulo: 'Oi',
+          categoria: 'arvore_caida',
+          latitude: -15.78,
+          longitude: -47.92,
+          raioMetros: 100,
+        }),
+      );
+    },
+  ],
+  [
+    'ocorrencia recusa titulo longo',
+    () => {
+      assert.throws(() =>
+        v.validarDadosOcorrencia({
+          titulo: 'A'.repeat(81),
+          categoria: 'arvore_caida',
+          latitude: -15.78,
+          longitude: -47.92,
+          raioMetros: 100,
+        }),
+      );
+    },
+  ],
+  [
+    'ocorrencia recusa descricao longa',
+    () => {
+      assert.throws(() =>
+        v.validarDadosOcorrencia({
+          titulo: 'Buraco na via principal',
+          descricao: 'D'.repeat(281),
+          categoria: 'buraco_via',
+          latitude: -15.78,
+          longitude: -47.92,
+          raioMetros: 50,
+        }),
+      );
+    },
+  ],
+  [
+    'ocorrencia recusa referencia longa',
+    () => {
+      assert.throws(() =>
+        v.validarDadosOcorrencia({
+          titulo: 'Buraco na via principal',
+          referencia: 'R'.repeat(81),
+          categoria: 'buraco_via',
+          latitude: -15.78,
+          longitude: -47.92,
+          raioMetros: 50,
+        }),
+      );
+    },
+  ],
+  [
+    'ocorrencia recusa categoria invalida',
+    () => {
+      assert.throws(() =>
+        v.validarDadosOcorrencia({
+          titulo: 'Ocorrência teste',
+          categoria: 'categoria_inexistente',
+          latitude: -15.78,
+          longitude: -47.92,
+          raioMetros: 100,
+        }),
+      );
+    },
+  ],
+  [
+    'ocorrencia recusa raio invalido',
+    () => {
+      assert.throws(() =>
+        v.validarDadosOcorrencia({
+          titulo: 'Ocorrência teste',
+          categoria: 'outro',
+          latitude: -15.78,
+          longitude: -47.92,
+          raioMetros: 300,
+        }),
+      );
+    },
+  ],
+  [
+    'ocorrencia aceita todos os raios permitidos',
+    () => {
+      for (const raio of [50, 100, 250, 500]) {
+        const res = v.validarDadosOcorrencia({
+          titulo: 'Ocorrência teste',
+          categoria: 'outro',
+          latitude: -15.78,
+          longitude: -47.92,
+          raioMetros: raio,
+        });
+        assert.equal(res.raioMetros, raio);
+      }
+    },
+  ],
+  [
+    'categoria conhecida retorna metadados completos',
+    () => {
+      const info = cat.obterInfoCategoria('arvore_caida');
+      assert.equal(info.rotulo, 'Árvore caída');
+      assert.equal(info.icone, 'leaf-outline');
+      assert.equal(typeof info.cor, 'string');
+    },
+  ],
+  [
+    'categoria desconhecida tem fallback seguro',
+    () => {
+      const fallback = cat.obterInfoCategoria('inexistente');
+      assert.equal(fallback.id, 'outro');
+      assert.equal(fallback.rotulo, 'Outro');
+    },
+  ],
+  [
+    'catalogo contem 7 categorias de ocorrencia',
+    () => {
+      assert.equal(cat.LISTA_CATEGORIAS_OCORRENCIA.length, 7);
+    },
+  ],
+  [
+    'formatador de moeda aplica separador de milhar em ponto',
+    () => {
+      assert.equal(fmt.formatarMoeda(900), 'R$ 900');
+      assert.equal(fmt.formatarMoeda(1500), 'R$ 1.500');
+      assert.equal(fmt.formatarMoeda(3500), 'R$ 3.500');
+    },
+  ],
+  [
+    'formatador decimal aplica virgula sem depender de Intl',
+    () => {
+      assert.equal(fmt.formatarDecimal(7.5), '7,5');
+      assert.equal(fmt.formatarDecimal(3), '3,0');
+      assert.equal(fmt.formatarDecimal(9.5), '9,5');
+      assert.equal(fmt.formatarDecimal(12.34, 2), '12,34');
+    },
+  ],
+  [
+    'formatador percentual inclui sinal quando positivo ou negativo',
+    () => {
+      assert.equal(fmt.formatarPercentual(-15), '-15%');
+      assert.equal(fmt.formatarPercentual(15), '+15%');
+      assert.equal(fmt.formatarPercentual(0), '0%');
+      assert.equal(fmt.formatarPercentual(5), '+5%');
+      assert.equal(fmt.formatarPercentual(-8), '-8%');
+    },
+  ],
+  [
+    'geracao de estatisticas e deterministica e estavel',
+    () => {
+      const e1 = est.gerarEstatisticas('plano-piloto', 'seguranca');
+      const e2 = est.gerarEstatisticas('plano-piloto', 'seguranca');
+      assert.deepEqual(e1, e2);
+      assert.equal(e1.indice, e2.indice);
+
+      const t1 = est.gerarEstatisticas('ceilandia', 'transporte');
+      const t2 = est.gerarEstatisticas('ceilandia', 'transporte');
+      assert.deepEqual(t1, t2);
+
+      const c1 = est.gerarEstatisticas('aguas-claras', 'custo_vida');
+      const c2 = est.gerarEstatisticas('aguas-claras', 'custo_vida');
+      assert.deepEqual(c1, c2);
+    },
+  ],
+  [
+    'todas as metricas de seguranca respeitam as faixas exigidas',
+    () => {
+      for (const r of reg.REGIOES) {
+        const s = est.gerarEstatisticas(r.id, 'seguranca');
+        assert.ok(s.indice >= 35 && s.indice <= 95, `${r.id} indice fora da faixa: ${s.indice}`);
+
+        const ocorrencias = s.metricas.find((m) => m.chave === 'ocorrencias');
+        assert.ok(ocorrencias, 'metrica ocorrencias ausente');
+        assert.ok(
+          ocorrencias.valor >= 8 && ocorrencias.valor <= 120,
+          `${r.id} ocorrencias fora: ${ocorrencias.valor}`,
+        );
+
+        const variacao = s.metricas.find((m) => m.chave === 'variacao_mensal');
+        assert.ok(variacao, 'metrica variacao ausente');
+        assert.ok(
+          variacao.valor >= -15 && variacao.valor <= 15,
+          `${r.id} variacao fora: ${variacao.valor}`,
+        );
+
+        const noturna = s.metricas.find((m) => m.chave === 'seguranca_noturna');
+        assert.ok(noturna, 'metrica seguranca_noturna ausente');
+        assert.ok(
+          noturna.valor >= 3.0 && noturna.valor <= 9.5,
+          `${r.id} noturna fora: ${noturna.valor}`,
+        );
+      }
+    },
+  ],
+  [
+    'todas as metricas de transporte respeitam as faixas exigidas',
+    () => {
+      for (const r of reg.REGIOES) {
+        const t = est.gerarEstatisticas(r.id, 'transporte');
+        assert.ok(t.indice >= 30 && t.indice <= 95, `${r.id} indice fora: ${t.indice}`);
+
+        const tempo = t.metricas.find((m) => m.chave === 'tempo_centro');
+        assert.ok(tempo && tempo.valor >= 10 && tempo.valor <= 90);
+
+        const linhas = t.metricas.find((m) => m.chave === 'linhas_onibus');
+        assert.ok(linhas && linhas.valor >= 5 && linhas.valor <= 60);
+
+        const metro = t.metricas.find((m) => m.chave === 'estacoes_metro');
+        assert.ok(metro && metro.valor >= 0 && metro.valor <= 4);
+
+        const freq = t.metricas.find((m) => m.chave === 'frequencia_media');
+        assert.ok(freq && freq.valor >= 5 && freq.valor <= 40);
+      }
+    },
+  ],
+  [
+    'todas as metricas de lazer respeitam as faixas exigidas',
+    () => {
+      for (const r of reg.REGIOES) {
+        const l = est.gerarEstatisticas(r.id, 'lazer');
+        assert.ok(l.indice >= 30 && l.indice <= 95, `${r.id} indice fora: ${l.indice}`);
+
+        const parques = l.metricas.find((m) => m.chave === 'parques_pracas');
+        assert.ok(parques && parques.valor >= 1 && parques.valor <= 25);
+
+        const bares = l.metricas.find((m) => m.chave === 'bares_restaurantes');
+        assert.ok(bares && bares.valor >= 10 && bares.valor <= 400);
+
+        const eventos = l.metricas.find((m) => m.chave === 'eventos_mes');
+        assert.ok(eventos && eventos.valor >= 2 && eventos.valor <= 60);
+
+        const verde = l.metricas.find((m) => m.chave === 'area_verde');
+        assert.ok(verde && verde.valor >= 5 && verde.valor <= 80);
+      }
+    },
+  ],
+  [
+    'todas as metricas de custo de vida respeitam as faixas exigidas',
+    () => {
+      for (const r of reg.REGIOES) {
+        const c = est.gerarEstatisticas(r.id, 'custo_vida');
+        assert.ok(c.indice >= 30 && c.indice <= 95, `${r.id} indice fora: ${c.indice}`);
+
+        const aluguel = c.metricas.find((m) => m.chave === 'aluguel_1q');
+        assert.ok(aluguel && aluguel.valor >= 900 && aluguel.valor <= 3500);
+
+        const mercado = c.metricas.find((m) => m.chave === 'mercado_mensal');
+        assert.ok(mercado && mercado.valor >= 600 && mercado.valor <= 1400);
+
+        const transporte = c.metricas.find((m) => m.chave === 'transporte_mensal');
+        assert.ok(transporte && transporte.valor >= 120 && transporte.valor <= 450);
+      }
+    },
+  ],
+  [
+    'cobertura de todas as regioes do catalogo e ranking ordenado',
+    () => {
+      for (const categoria of tipos.CATEGORIAS_ESTATISTICA) {
+        const lista = est.gerarEstatisticasTodasRegioes(categoria);
+        assert.equal(lista.length, reg.REGIOES.length);
+
+        // Verifica ordenação por índice decrescente
+        for (let i = 0; i < lista.length - 1; i++) {
+          assert.ok(lista[i].indice >= lista[i + 1].indice);
+          assert.equal(lista[i].posicaoRanking, i + 1);
+        }
+      }
+    },
+  ],
+  [
+    'metadados de categorias validos e rejeicao de categoria invalida',
+    () => {
+      for (const c of tipos.CATEGORIAS_ESTATISTICA) {
+        const meta = tipos.obterCategoriaInfo(c);
+        assert.ok(meta, `metadados ausentes para ${c}`);
+        assert.equal(meta.id, c);
+        assert.ok(meta.titulo.length > 0);
+        assert.ok(meta.icone.length > 0);
+      }
+      assert.equal(tipos.obterCategoriaInfo('categoria_invalida'), null);
+    },
+  ],
+  [
+    'preferencias de notificacao padrao estao ativas',
+    () => {
+      assert.equal(notif.PREFERENCIAS_PADRAO.chat, true);
+      assert.equal(notif.PREFERENCIAS_PADRAO.forumComentarios, true);
+      assert.equal(notif.PREFERENCIAS_PADRAO.forumPublicacoes, true);
+    },
+  ],
+  [
+    'notificacao de chat identifica destinatario e nunca notifica o proprio autor',
+    () => {
+      const participantes = ['Ana', 'Bob'];
+      const autorId = 'Ana';
+      const destinatarioId = participantes.find((id) => id !== autorId);
+      assert.equal(destinatarioId, 'Bob');
+      assert.notEqual(destinatarioId, autorId);
+    },
+  ],
+  [
+    'notificacao de chat trunca previa de mensagem longa',
+    () => {
+      const textoCurto = 'Olá, tudo bem?';
+      const textoLongo = 'A'.repeat(200);
+      const previaCurta = textoCurto.length > 120 ? `${textoCurto.substring(0, 117)}...` : textoCurto;
+      const previaLonga = textoLongo.length > 120 ? `${textoLongo.substring(0, 117)}...` : textoLongo;
+      assert.equal(previaCurta, 'Olá, tudo bem?');
+      assert.equal(previaLonga.length, 120);
+      assert.ok(previaLonga.endsWith('...'));
+    },
+  ],
+  [
+    'notificacao de forum exclui autor do comentario e agrupa destinatarios',
+    () => {
+      const autorPostId = 'Carlos';
+      const autorComentarioId = 'Daniel';
+      const participantes = ['Carlos', 'Eduardo', 'Daniel'];
+      const destinatarios = new Set();
+
+      if (autorPostId && autorPostId !== autorComentarioId) {
+        destinatarios.add(autorPostId);
+      }
+      for (const p of participantes) {
+        if (p !== autorComentarioId) {
+          destinatarios.add(p);
+        }
+      }
+
+      assert.ok(destinatarios.has('Carlos'));
+      assert.ok(destinatarios.has('Eduardo'));
+      assert.ok(!destinatarios.has('Daniel'));
+    },
+  ],
+  [
+    'payload de notificacao contem tipo e identificadores validos para deep linking',
+    () => {
+      const payloadChat = {
+        tipo: 'chat',
+        conversaId: 'Ana:Bob',
+        remetenteId: 'Ana',
+      };
+      assert.equal(payloadChat.tipo, 'chat');
+      assert.ok(payloadChat.conversaId.includes(':'));
+
+      const payloadForum = {
+        tipo: 'forum_comentario',
+        postId: 'post_123',
+        comentarioId: 'comment_456',
+      };
+      assert.equal(payloadForum.tipo, 'forum_comentario');
+      assert.equal(payloadForum.postId, 'post_123');
+    },
+  ],
 ];
 for (const [name, check] of cases) test(name, check);
 

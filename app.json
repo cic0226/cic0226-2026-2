@@ -10,7 +10,8 @@
       "supportsTablet": true
     },
     "android": {
-      "softwareKeyboardLayoutMode": "resize"
+      "softwareKeyboardLayoutMode": "resize",
+      "package": "com.rafaeljbone.mapeei"
     },
     "web": {
       "bundler": "metro",
@@ -37,4 +38,5 @@
       }
     }
   }
+
 }

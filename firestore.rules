@@ -55,6 +55,14 @@ service cloud.firestore {
           && request.resource.data.uid == other && request.resource.data.criadoEm == request.time;
         allow update: if false;
       }
+      match /dispositivos/{deviceId} {
+        allow read, delete: if owner(uid);
+        allow create, update: if owner(uid)
+          && request.resource.data.deviceId == deviceId
+          && text(request.resource.data.fcmToken, 1, 500)
+          && request.resource.data.plataforma in ['android', 'ios', 'web']
+          && request.resource.data.ativo is bool;
+      }
     }
 
     // Safe display projection: authenticated members see only name and photo.
@@ -196,6 +204,53 @@ service cloud.firestore {
           && get(/databases/$(database)/documents/conversas/$(id)/mensagens/$(request.resource.data.mensagemId)).data.criadoEm == request.resource.data.lidoEm
           && (!exists(/databases/$(database)/documents/conversas/$(id)/leituras/$(uid)) || request.resource.data.lidoEm >= resource.data.lidoEm);
         allow delete: if false;
+      }
+    }
+
+    function validOcorrenciaContent(d) {
+      return text(d.titulo, 3, 80)
+        && d.descricao is string && d.descricao.size() <= 280
+        && d.referencia is string && d.referencia.size() <= 80
+        && d.categoria in ['arvore_caida','buraco_via','alagamento','iluminacao','seguranca','transito','outro']
+        && d.latitude is number && d.latitude >= -90.0 && d.latitude <= 90.0
+        && d.longitude is number && d.longitude >= -180.0 && d.longitude <= 180.0
+        && d.geohash is string && d.geohash.size() <= 20
+        && d.raioMetros in [50, 100, 250, 500];
+    }
+    match /ocorrencias/{id} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['autorId','titulo','descricao','referencia','categoria','latitude','longitude','geohash','raioMetros','status','confirmacoes','criadoEm','expiraEm'])
+        && request.resource.data.autorId == request.auth.uid
+        && validOcorrenciaContent(request.resource.data)
+        && request.resource.data.status == 'ativa'
+        && request.resource.data.confirmacoes == 0
+        && request.resource.data.criadoEm == request.time
+        && request.resource.data.expiraEm is timestamp;
+
+      function resolvingOwnOcorrencia() {
+        return resource.data.get('autorId', '') == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+          && request.resource.data.status in ['ativa', 'resolvida'];
+      }
+      function confirmationCounter() {
+        let after = request.resource.data;
+        let path = /databases/$(database)/documents/ocorrencias/$(id)/confirmacoes/$(request.auth.uid);
+        return after.diff(resource.data).affectedKeys().hasOnly(['confirmacoes'])
+          && after.confirmacoes is int
+          && after.confirmacoes == resource.data.get('confirmacoes', 0) + 1
+          && !exists(path) && existsAfter(path);
+      }
+      allow update: if signedIn() && (resolvingOwnOcorrencia() || confirmationCounter());
+      allow delete: if false;
+
+      match /confirmacoes/{uid} {
+        allow read: if signedIn();
+        allow create: if owner(uid)
+          && request.resource.data.keys().hasOnly(['uid','criadoEm'])
+          && request.resource.data.uid == uid
+          && request.resource.data.criadoEm == request.time;
+        allow update, delete: if false;
       }
     }
     match /{document=**} { allow read, write: if false; }

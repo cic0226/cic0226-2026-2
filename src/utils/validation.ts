@@ -68,3 +68,80 @@ export function iniciais(nome: string): string {
 export function numeroSeguro(value: unknown): number {
   return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 ? value : 0;
 }
+
+export const CATEGORIAS_OCORRENCIA_VALIDAS = [
+  'arvore_caida',
+  'buraco_via',
+  'alagamento',
+  'iluminacao',
+  'seguranca',
+  'transito',
+  'outro',
+] as const;
+
+export const RAIOS_OCORRENCIA_VALIDOS = [50, 100, 250, 500] as const;
+
+export function validarDadosOcorrencia(input: {
+  titulo: string;
+  descricao?: string;
+  referencia?: string;
+  categoria: string;
+  latitude: number;
+  longitude: number;
+  raioMetros: number;
+}) {
+  const titulo = textoObrigatorio(input.titulo || '', 'Título', 80, 3);
+  const descricao = (input.descricao || '').trim();
+  if (descricao.length > 280) {
+    throw new Error('Descrição: limite de 280 caracteres.');
+  }
+  const referencia = (input.referencia || '').trim();
+  if (referencia.length > 80) {
+    throw new Error('Referência: limite de 80 caracteres.');
+  }
+
+  if (
+    !CATEGORIAS_OCORRENCIA_VALIDAS.includes(
+      input.categoria as (typeof CATEGORIAS_OCORRENCIA_VALIDAS)[number],
+    )
+  ) {
+    throw new Error('Categoria de ocorrência inválida.');
+  }
+
+  if (
+    typeof input.latitude !== 'number' ||
+    Number.isNaN(input.latitude) ||
+    input.latitude < -90 ||
+    input.latitude > 90
+  ) {
+    throw new Error('Latitude inválida.');
+  }
+
+  if (
+    typeof input.longitude !== 'number' ||
+    Number.isNaN(input.longitude) ||
+    input.longitude < -180 ||
+    input.longitude > 180
+  ) {
+    throw new Error('Longitude inválida.');
+  }
+
+  if (
+    !RAIOS_OCORRENCIA_VALIDOS.includes(
+      input.raioMetros as (typeof RAIOS_OCORRENCIA_VALIDOS)[number],
+    )
+  ) {
+    throw new Error('Raio de ocorrência inválido. Opções: 50, 100, 250 ou 500 metros.');
+  }
+
+  return {
+    titulo,
+    descricao,
+    referencia,
+    categoria: input.categoria as (typeof CATEGORIAS_OCORRENCIA_VALIDAS)[number],
+    latitude: input.latitude,
+    longitude: input.longitude,
+    raioMetros: input.raioMetros as (typeof RAIOS_OCORRENCIA_VALIDOS)[number],
+  };
+}
+
