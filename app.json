@@ -6,6 +6,7 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
+<<<<<<< HEAD
     "ios": {
       "supportsTablet": true
     },
@@ -17,6 +18,11 @@
       "bundler": "metro",
       "output": "single"
     },
+=======
+    "ios": { "supportsTablet": true },
+    "android": { "softwareKeyboardLayoutMode": "resize" },
+    "web": { "bundler": "metro", "output": "single" },
+>>>>>>> origin/main
     "plugins": [
       "expo-router",
       [
@@ -28,6 +34,7 @@
         }
       ]
     ],
+<<<<<<< HEAD
     "experiments": {
       "typedRoutes": true
     },
@@ -39,4 +46,8 @@
     }
   }
 
+=======
+    "experiments": { "typedRoutes": true }
+  }
+>>>>>>> origin/main
 }

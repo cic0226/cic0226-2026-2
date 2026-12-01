@@ -6,7 +6,11 @@ export default function TabsLayout() {
   const insets = useSafeAreaInsets();
   const icon =
     (name: IconName, filled: IconName) =>
+<<<<<<< HEAD
     ({ focused, color }: { focused: boolean; color: any }) => (
+=======
+    ({ focused, color }: { focused: boolean; color: string }) => (
+>>>>>>> origin/main
       <Icon name={focused ? filled : name} color={color} size={23} />
     );
   return (

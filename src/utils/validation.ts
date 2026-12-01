@@ -68,6 +68,7 @@ export function iniciais(nome: string): string {
 export function numeroSeguro(value: unknown): number {
   return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 ? value : 0;
 }
+<<<<<<< HEAD
 
 export const CATEGORIAS_OCORRENCIA_VALIDAS = [
   'arvore_caida',
@@ -145,3 +146,5 @@ export function validarDadosOcorrencia(input: {
   };
 }
 
+=======
+>>>>>>> origin/main

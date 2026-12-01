@@ -38,12 +38,15 @@ const load = loader();
 const v = load('src/utils/validation');
 const dates = load('src/utils/date');
 const errors = load('src/utils/errors');
+<<<<<<< HEAD
 const cat = load('src/features/explorar/categorias');
 const fmt = load('src/features/estatisticas/formatadores');
 const est = load('src/features/estatisticas/gerarEstatisticas');
 const tipos = load('src/features/estatisticas/tipos');
 const reg = load('src/lib/regions');
 const notif = load('src/services/notifications/types');
+=======
+>>>>>>> origin/main
 const stamp = (n) => ({ toMillis: () => n });
 const photos = {
   jpeg: 'data:image/jpeg;base64,/9j/AA==',
@@ -156,6 +159,7 @@ const cases = [
       ),
   ],
   ['erro ausente tem fallback', () => assert.equal(typeof errors.mensagemErro(null), 'string')],
+<<<<<<< HEAD
   [
     'ocorrencia aceita dados validos',
     () => {
@@ -531,6 +535,8 @@ const cases = [
       assert.equal(payloadForum.postId, 'post_123');
     },
   ],
+=======
+>>>>>>> origin/main
 ];
 for (const [name, check] of cases) test(name, check);
 

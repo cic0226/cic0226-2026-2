@@ -3,7 +3,10 @@ import { onAuthStateChanged, type User } from 'firebase/auth';
 import { doc, onSnapshot, type Unsubscribe } from 'firebase/firestore';
 import { auth } from '@/services/firebase/auth';
 import { db } from '@/services/firebase/firestore';
+<<<<<<< HEAD
 import { notificationService } from '@/services/notifications/notificationService';
+=======
+>>>>>>> origin/main
 import { mapearUsuario, profileService } from '@/services/profileService';
 import type { Usuario } from '@/types/models';
 import { mensagemErro } from '@/utils/errors';
@@ -50,7 +53,10 @@ export function AuthProvider({ children }: PropsWithChildren) {
               if (snapshot.exists()) {
                 setPerfil(mapearUsuario(current.uid, snapshot.data()));
                 setLoading(false);
+<<<<<<< HEAD
                 notificationService.registrarDispositivo(current.uid);
+=======
+>>>>>>> origin/main
               } else {
                 setError('Seu perfil não foi encontrado. Tente sincronizar novamente.');
                 setLoading(false);
