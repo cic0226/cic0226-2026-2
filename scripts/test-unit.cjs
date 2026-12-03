@@ -588,6 +588,12 @@ function services() {
     'firebase/firestore': firestore,
     './firebase/auth': { auth },
     './firebase/firestore': { db: {} },
+    './notifications/notificationService': {
+      notificationService: {
+        enviarPushChat: async () => {},
+        enviarPushComentarioForum: async () => {},
+      },
+    },
   });
   return {
     store,
