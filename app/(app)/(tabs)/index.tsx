@@ -3,7 +3,6 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Image, Pressable, ScrollView, Text, View } from 'react-native';
 import { Icon, IconButton, Page, type IconName } from '@/components/ui';
 import { useAuth } from '@/context/AuthContext';
-<<<<<<< HEAD
 import type { CategoriaEstatistica } from '@/features/estatisticas/tipos';
 import { colors, ui } from '@/theme/theme';
 const categories: { title: string; icon: IconName; categoria: CategoriaEstatistica }[] = [
@@ -15,16 +14,6 @@ const categories: { title: string; icon: IconName; categoria: CategoriaEstatisti
 const content = (slug: string) => router.push({ pathname: '/conteudo/[slug]', params: { slug } });
 const estatisticas = (categoria: CategoriaEstatistica) =>
   router.push({ pathname: '/estatisticas/[categoria]', params: { categoria } });
-=======
-import { colors, ui } from '@/theme/theme';
-const categories: { title: string; icon: IconName; slug: string }[] = [
-  { title: 'Segurança', icon: 'shield-checkmark-outline', slug: 'seguranca' },
-  { title: 'Transporte', icon: 'bus-outline', slug: 'transporte' },
-  { title: 'Lazer', icon: 'sunny-outline', slug: 'lazer' },
-  { title: 'Custo de vida', icon: 'wallet-outline', slug: 'custo' },
-];
-const content = (slug: string) => router.push({ pathname: '/conteudo/[slug]', params: { slug } });
->>>>>>> origin/main
 export default function HomeScreen() {
   const { perfil } = useAuth();
   return (
@@ -114,17 +103,10 @@ export default function HomeScreen() {
         >
           {categories.map((item) => (
             <Pressable
-<<<<<<< HEAD
               key={item.categoria}
               accessibilityRole="button"
               accessibilityLabel={`Estatísticas de ${item.title}`}
               onPress={() => estatisticas(item.categoria)}
-=======
-              key={item.slug}
-              accessibilityRole="button"
-              accessibilityLabel={item.title}
-              onPress={() => content(item.slug)}
->>>>>>> origin/main
               style={({ pressed }) => ({
                 width: 142,
                 minHeight: 126,

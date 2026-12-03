@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 import { useEffect } from 'react';
 import { Stack } from 'expo-router';
 import { FavoritesProvider } from '@/context/FavoritesContext';
@@ -10,11 +9,6 @@ export default function AppLayout() {
     return unsub;
   }, []);
 
-=======
-import { Stack } from 'expo-router';
-import { FavoritesProvider } from '@/context/FavoritesContext';
-export default function AppLayout() {
->>>>>>> origin/main
   return (
     <FavoritesProvider>
       <Stack screenOptions={{ headerShown: false }}>

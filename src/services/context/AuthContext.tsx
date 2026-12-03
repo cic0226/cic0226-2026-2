@@ -1,5 +1,6 @@
 import { useRouter } from "expo-router";
-import type { User } from "firebase/auth";
+import { onAuthStateChanged, type User } from "firebase/auth";
+import { doc, getDoc } from "firebase/firestore";
 import {
     createContext,
     useCallback,
@@ -11,7 +12,9 @@ import {
 } from "react";
 import { Alert } from "react-native";
 
-import { authService, type Usuario } from "../authService";
+import { auth } from "../firebase/auth";
+import { db } from "../firebase/firestore";
+import type { Usuario } from "@/types/models";
 
 // ============================================================================
 // GUARDIÃO DE AUTENTICAÇÃO
@@ -44,27 +47,25 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
 
-  const [user, setUser] = useState<User | null>(authService.getUsuarioAtual());
+  const [user, setUser] = useState<User | null>(auth.currentUser);
   const [perfil, setPerfil] = useState<Usuario | null>(null);
   const [carregando, setCarregando] = useState(true);
 
   useEffect(() => {
     let ativo = true;
 
-    const cancelar = authService.observarAuth((usuario) => {
+    const cancelar = onAuthStateChanged(auth, (usuario) => {
       setUser(usuario);
       setCarregando(false);
-
 
       if (!usuario) {
         setPerfil(null);
         return;
       }
 
-      authService
-        .buscarUsuario(usuario.uid)
-        .then((dados) => {
-          if (ativo) setPerfil(dados);
+      getDoc(doc(db, "usuarios", usuario.uid))
+        .then((snap) => {
+          if (ativo) setPerfil(snap.exists() ? (snap.data() as Usuario) : null);
         })
         .catch(() => {
           if (ativo) setPerfil(null);

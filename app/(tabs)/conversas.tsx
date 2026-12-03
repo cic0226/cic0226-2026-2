@@ -1,6 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
-import type { User } from "firebase/auth";
+import { onAuthStateChanged, type User } from "firebase/auth";
+import { doc, getDoc } from "firebase/firestore";
 import { useEffect, useMemo, useState } from "react";
 import {
     Alert,
@@ -11,7 +12,9 @@ import {
     View,
 } from "react-native";
 
-import { authService, type Usuario } from "../../src/services/authService";
+import { auth } from "@/services/firebase/auth";
+import { db } from "@/services/firebase/firestore";
+import type { Usuario } from "@/types/models";
 
 // ============================================================================
 // TIPOS / INTERFACES
@@ -272,12 +275,12 @@ export default function ConversasScreen() {
   >("Todas");
 
   const [firebaseUser, setFirebaseUser] = useState<User | null>(
-    authService.getUsuarioAtual(),
+    auth.currentUser,
   );
   const [perfil, setPerfil] = useState<Usuario | null>(null);
 
   useEffect(() => {
-    const unsubscribe = authService.observarAuth((user) => {
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
       setFirebaseUser(user);
 
       if (!user) {
@@ -285,9 +288,8 @@ export default function ConversasScreen() {
         return;
       }
 
-      authService
-        .buscarUsuario(user.uid)
-        .then(setPerfil)
+      getDoc(doc(db, "usuarios", user.uid))
+        .then((snap) => setPerfil(snap.exists() ? (snap.data() as Usuario) : null))
         .catch(() => setPerfil(null));
     });
 

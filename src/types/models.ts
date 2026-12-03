@@ -69,7 +69,6 @@ export interface Regiao {
   nome: string;
   subtitulo: string;
 }
-<<<<<<< HEAD
 
 export type { CategoriaOcorrencia } from '@/features/explorar/categorias';
 import type { CategoriaOcorrencia } from '@/features/explorar/categorias';
@@ -104,6 +103,3 @@ export interface CriarOcorrenciaInput {
   longitude: number;
   raioMetros: RaioOcorrencia;
 }
-
-=======
->>>>>>> origin/main

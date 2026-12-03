@@ -1,19 +1,3 @@
-<<<<<<< HEAD
-=======
-<<<<<<< Updated upstream
-   import { Stack } from 'expo-router';
-import { AuthProvider } from '../src/services/context/AuthContext'; // use o caminho real do seu arquivo
-
-   export default function RootLayout() {
-
-     return (
-        <AuthProvider>
-          <Stack screenOptions={{ headerShown: false }} />
-        </AuthProvider>
-     );
-   }
-=======
->>>>>>> origin/main
 import { Stack, type ErrorBoundaryProps } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -97,7 +81,3 @@ export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
     </SafeAreaProvider>
   );
 }
-<<<<<<< HEAD
-=======
->>>>>>> Stashed changes
->>>>>>> origin/main
