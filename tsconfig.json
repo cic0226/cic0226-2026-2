@@ -13,5 +13,5 @@
     ".expo/types/**/*.ts",
     "expo-env.d.ts"
   ],
-  "exclude": ["node_modules", "tests", "validation"]
+  "exclude": ["node_modules", "tests", "validation", "backend"]
 }

@@ -1,6 +1,6 @@
 import type { Timestamp } from 'firebase/firestore';
 
-export type TipoNotificacao = 'chat' | 'forum_comentario' | 'forum_publicacao';
+export type TipoNotificacao = 'chat' | 'forum' | 'forum_comentario' | 'forum_publicacao';
 
 export interface DispositivoToken {
   deviceId: string;
@@ -33,8 +33,16 @@ export interface DadosNotificacaoForumPublicacao {
   regiao?: string;
 }
 
+export interface DadosNotificacaoForum {
+  tipo: 'forum';
+  forumId: string;
+  autorId?: string;
+  comentarioId?: string;
+}
+
 export type DadosNotificacao =
   | DadosNotificacaoChat
+  | DadosNotificacaoForum
   | DadosNotificacaoForumComentario
   | DadosNotificacaoForumPublicacao;
 

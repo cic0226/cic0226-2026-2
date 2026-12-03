@@ -50,6 +50,16 @@
       "collectionGroup": "mensagens",
       "fieldPath": "texto",
       "indexes": []
+    },
+    {
+      "collectionGroup": "dispositivos",
+      "fieldPath": "ativo",
+      "indexes": [
+        {
+          "order": "ASCENDING",
+          "queryScope": "COLLECTION_GROUP"
+        }
+      ]
     }
   ]
 }

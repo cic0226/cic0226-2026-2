@@ -15,6 +15,7 @@ import {
 } from 'firebase/firestore';
 import { db } from './firebase/firestore';
 import { auth } from './firebase/auth';
+import { pushApi } from './pushApi';
 import { CATEGORIAS, type Categoria, type Comentario, type Publicacao } from '@/types/models';
 import { LIMITES, numeroSeguro, textoObrigatorio } from '@/utils/validation';
 
@@ -94,6 +95,7 @@ export const forumService = {
       ultimoComentarioId: null,
       ultimaCurtidaUid: null,
     });
+    void pushApi.notificarForum(ref.id);
     return ref.id;
   },
   async editar(
@@ -137,6 +139,7 @@ export const forumService = {
     const texto = textoObrigatorio(input, 'Comentário', LIMITES.comentario);
     const postRef = doc(db, 'forum', postId);
     const commentRef = doc(postRef, 'comentarios', comentarioId);
+    let criado = false;
     await runTransaction(db, async (tx) => {
       const post = await tx.get(postRef);
       const prior = await tx.get(commentRef);
@@ -152,7 +155,12 @@ export const forumService = {
         ultimaAtividade: serverTimestamp(),
         ultimoComentarioId: comentarioId,
       });
+      criado = true;
     });
+
+    if (criado) {
+      void pushApi.notificarForum(postId, comentarioId);
+    }
   },
   escutarCurtida(
     postId: string,

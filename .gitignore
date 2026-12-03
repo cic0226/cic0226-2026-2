@@ -14,6 +14,9 @@ coverage/
 *service-account*.json
 *firebase-adminsdk*.json
 backend/.env
+backend/.env.local
+backend/.vercel/
+backend/dist/
 backend/node_modules/
 
 .firebaserc

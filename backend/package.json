@@ -1,0 +1,22 @@
+{
+  "name": "mapeei-push-backend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Backend gratuito (Vercel Hobby) para envio de notificações push FCM do Mapeei via Firebase Admin SDK",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "tsc",
+    "test": "tsc && node --test dist/tests/pushService.test.js"
+  },
+  "dependencies": {
+    "firebase-admin": "^12.7.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@vercel/node": "^3.2.0",
+    "typescript": "^5.7.2"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

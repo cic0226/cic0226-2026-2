@@ -5,12 +5,16 @@ export const notificationService = {
     return false;
   },
 
-  async obterToken(): Promise<{ fcmToken: string; expoToken?: string } | null> {
+  async obterToken(): Promise<{ fcmToken: string } | null> {
     return null;
   },
 
   async registrarDispositivo(_uid: string): Promise<string | null> {
     return null;
+  },
+
+  observarAtualizacaoToken(_uid: string): () => void {
+    return () => {};
   },
 
   async desativarDispositivo(_uid: string): Promise<void> {},

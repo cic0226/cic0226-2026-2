@@ -26,11 +26,13 @@ export function AuthProvider({ children }: PropsWithChildren) {
     let generation = 0;
     let active = true;
     let stopProfile: Unsubscribe | undefined;
+    let stopTokenRefresh: (() => void) | undefined;
     const stopAuth = onAuthStateChanged(
       auth,
       async (current) => {
         const token = ++generation;
         stopProfile?.();
+        stopTokenRefresh?.();
         clearPublicProfiles();
         setUser(current);
         setPerfil(null);
@@ -43,6 +45,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
         try {
           await profileService.garantirPerfil(current);
           if (!active || token !== generation) return;
+          stopTokenRefresh = notificationService.observarAtualizacaoToken(current.uid);
           stopProfile = onSnapshot(
             doc(db, 'usuarios', current.uid),
             (snapshot) => {
@@ -82,6 +85,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
       ++generation;
       stopAuth();
       stopProfile?.();
+      stopTokenRefresh?.();
       clearPublicProfiles();
     };
   }, [revision]);
