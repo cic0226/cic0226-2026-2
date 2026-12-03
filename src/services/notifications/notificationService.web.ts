@@ -5,7 +5,7 @@ export const notificationService = {
     return false;
   },
 
-  async obterToken(): Promise<{ fcmToken: string } | null> {
+  async obterToken(): Promise<{ expoPushToken: string } | null> {
     return null;
   },
 
@@ -20,6 +20,25 @@ export const notificationService = {
   async desativarDispositivo(_uid: string): Promise<void> {},
 
   async removerDispositivo(_uid: string): Promise<void> {},
+
+  async enviarPushChat(_params: {
+    senderId: string;
+    recipientId: string;
+    conversaId: string;
+    mensagemId: string;
+    texto: string;
+  }): Promise<void> {},
+
+  async enviarPushComentarioForum(_params: {
+    forumId: string;
+    comentarioId: string;
+    autorComentarioId: string;
+    texto: string;
+  }): Promise<void> {},
+
+  async enviarPushTesteParaMim(_uid: string): Promise<{ ok: boolean; detalhes: string }> {
+    return { ok: false, detalhes: 'Disponível apenas no aplicativo Android.' };
+  },
 
   async enviarNotificacaoLocal(_mensagem: MensagemPushLocal): Promise<void> {},
 

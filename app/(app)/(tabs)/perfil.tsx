@@ -7,12 +7,15 @@ import { useAuth } from '@/context/AuthContext';
 import { useFavorites } from '@/context/FavoritesContext';
 import { useAction } from '@/hooks/useAction';
 import { authService } from '@/services/authService';
+import { notificationService } from '@/services/notifications/notificationService';
 import { colors, ui } from '@/theme/theme';
 export default function ProfileScreen() {
-  const { perfil } = useAuth();
+  const { user, perfil } = useAuth();
   const favorites = useFavorites();
   const action = useAction();
   const [confirm, setConfirm] = useState(false);
+  const [diagPush, setDiagPush] = useState<string | null>(null);
+  const [enviandoTeste, setEnviandoTeste] = useState(false);
   const rows: { label: string; icon: IconName; route: Href }[] = [
     { label: 'Minhas conversas', icon: 'chatbubble-ellipses-outline', route: '/mensagens' },
     { label: 'Meus favoritos', icon: 'heart-outline', route: '/favoritos' },
@@ -101,6 +104,27 @@ export default function ProfileScreen() {
                 <Icon name="chevron-forward" size={17} color={colors.muted} />
               </Pressable>
             ))}
+          </View>
+          {/* Diagnóstico temporário de push (remover após validar no APK) */}
+          <View style={[ui.card, { gap: 10 }]}>
+            <Text style={[ui.caption, { color: colors.muted }]}>
+              Diagnóstico temporário de notificações
+            </Text>
+            <Button
+              title="Enviar push de teste para mim"
+              variant="secondary"
+              icon="notifications-outline"
+              busy={enviandoTeste}
+              onPress={async () => {
+                if (!user?.uid) return;
+                setEnviandoTeste(true);
+                setDiagPush(null);
+                const res = await notificationService.enviarPushTesteParaMim(user.uid);
+                setDiagPush(res.detalhes);
+                setEnviandoTeste(false);
+              }}
+            />
+            {diagPush ? <Text style={ui.caption}>{diagPush}</Text> : null}
           </View>
           <Button
             title="Sair da conta"

@@ -33,7 +33,7 @@
         {
           "icon": "./assets/passeios/logo.png",
           "color": "#8D2857",
-          "defaultChannel": "chat"
+          "defaultChannel": "chat_v2"
         }
       ]
     ],
