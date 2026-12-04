@@ -14,6 +14,7 @@ import {
 } from 'firebase/firestore';
 import { auth } from './firebase/auth';
 import { db } from './firebase/firestore';
+import { notificationService } from './notifications/notificationService';
 import type { Conversa, Mensagem } from '@/types/models';
 import { millis } from '@/utils/date';
 import { criarConversaId, LIMITES, textoObrigatorio, validarUid } from '@/utils/validation';
@@ -84,6 +85,8 @@ export const chatService = {
     const texto = textoObrigatorio(input, 'Mensagem', LIMITES.mensagem);
     const ref = doc(db, 'conversas', conversaId);
     const messageRef = doc(ref, 'mensagens', mensagemId);
+    let recipientId = '';
+    let enviada = false;
     await runTransaction(db, async (tx) => {
       const conversa = await tx.get(ref);
       const prior = await tx.get(messageRef);
@@ -94,6 +97,8 @@ export const chatService = {
           throw new Error('Conflito no envio. Tente novamente.');
         return;
       }
+      const participantes = (conversa.data().participantes as string[]) || [];
+      recipientId = participantes.find((id) => id !== uid) || '';
       tx.set(messageRef, { autorId: uid, texto, criadoEm: serverTimestamp() });
       tx.update(ref, {
         ultimaMensagem: texto,
@@ -101,7 +106,18 @@ export const chatService = {
         ultimaMensagemId: mensagemId,
         atualizadoEm: serverTimestamp(),
       });
+      enviada = true;
     });
+
+    if (enviada && recipientId && recipientId !== uid) {
+      void notificationService.enviarPushChat({
+        senderId: uid,
+        recipientId,
+        conversaId,
+        mensagemId,
+        texto,
+      });
+    }
   },
   async marcarLida(id: string, mensagem: Mensagem): Promise<void> {
     const seen = millis(mensagem.criadoEm);

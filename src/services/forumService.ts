@@ -15,6 +15,7 @@ import {
 } from 'firebase/firestore';
 import { db } from './firebase/firestore';
 import { auth } from './firebase/auth';
+import { notificationService } from './notifications/notificationService';
 import { CATEGORIAS, type Categoria, type Comentario, type Publicacao } from '@/types/models';
 import { LIMITES, numeroSeguro, textoObrigatorio } from '@/utils/validation';
 
@@ -94,6 +95,8 @@ export const forumService = {
       ultimoComentarioId: null,
       ultimaCurtidaUid: null,
     });
+    // TODO: Notificação de novo post para todos os usuários exigiria listar tokensPush/*,
+    // o que viola a regra `allow list: if false` em tokensPush/{uid}.
     return ref.id;
   },
   async editar(
@@ -137,6 +140,7 @@ export const forumService = {
     const texto = textoObrigatorio(input, 'Comentário', LIMITES.comentario);
     const postRef = doc(db, 'forum', postId);
     const commentRef = doc(postRef, 'comentarios', comentarioId);
+    let criado = false;
     await runTransaction(db, async (tx) => {
       const post = await tx.get(postRef);
       const prior = await tx.get(commentRef);
@@ -152,7 +156,17 @@ export const forumService = {
         ultimaAtividade: serverTimestamp(),
         ultimoComentarioId: comentarioId,
       });
+      criado = true;
     });
+
+    if (criado) {
+      void notificationService.enviarPushComentarioForum({
+        forumId: postId,
+        comentarioId,
+        autorComentarioId: uid,
+        texto,
+      });
+    }
   },
   escutarCurtida(
     postId: string,

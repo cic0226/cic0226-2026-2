@@ -123,8 +123,8 @@ function getInitials(name: string): string {
 
   if (partes.length === 0) return "?";
 
-  const primeira = partes[0][0] ?? "";
-  const ultima = partes.length > 1 ? partes[partes.length - 1][0] : "";
+  const primeira = partes[0]?.[0] ?? "";
+  const ultima = partes.length > 1 ? (partes[partes.length - 1]?.[0] ?? "") : "";
 
   return (primeira + ultima).toUpperCase();
 }
@@ -180,7 +180,7 @@ async function escolherImagemComoBase64(
 
   const asset = resultado.assets[0];
 
-  if (!asset.base64) return null;
+  if (!asset?.base64) return null;
 
   const mime = asset.mimeType ?? "image/jpeg";
 

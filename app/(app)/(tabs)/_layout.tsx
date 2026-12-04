@@ -1,4 +1,5 @@
 import { Tabs } from 'expo-router';
+import type { ColorValue } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon, type IconName } from '@/components/ui';
 import { colors } from '@/theme/theme';
@@ -6,8 +7,12 @@ export default function TabsLayout() {
   const insets = useSafeAreaInsets();
   const icon =
     (name: IconName, filled: IconName) =>
-    ({ focused, color }: { focused: boolean; color: string }) => (
-      <Icon name={focused ? filled : name} color={color} size={23} />
+    ({ focused, color }: { focused: boolean; color: ColorValue }) => (
+      <Icon
+        name={focused ? filled : name}
+        color={typeof color === 'string' ? color : undefined}
+        size={23}
+      />
     );
   return (
     <Tabs

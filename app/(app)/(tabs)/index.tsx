@@ -3,14 +3,17 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Image, Pressable, ScrollView, Text, View } from 'react-native';
 import { Icon, IconButton, Page, type IconName } from '@/components/ui';
 import { useAuth } from '@/context/AuthContext';
+import type { CategoriaEstatistica } from '@/features/estatisticas/tipos';
 import { colors, ui } from '@/theme/theme';
-const categories: { title: string; icon: IconName; slug: string }[] = [
-  { title: 'Segurança', icon: 'shield-checkmark-outline', slug: 'seguranca' },
-  { title: 'Transporte', icon: 'bus-outline', slug: 'transporte' },
-  { title: 'Lazer', icon: 'sunny-outline', slug: 'lazer' },
-  { title: 'Custo de vida', icon: 'wallet-outline', slug: 'custo' },
+const categories: { title: string; icon: IconName; categoria: CategoriaEstatistica }[] = [
+  { title: 'Segurança', icon: 'shield-checkmark-outline', categoria: 'seguranca' },
+  { title: 'Transporte', icon: 'bus-outline', categoria: 'transporte' },
+  { title: 'Lazer', icon: 'sunny-outline', categoria: 'lazer' },
+  { title: 'Custo de vida', icon: 'wallet-outline', categoria: 'custo_vida' },
 ];
 const content = (slug: string) => router.push({ pathname: '/conteudo/[slug]', params: { slug } });
+const estatisticas = (categoria: CategoriaEstatistica) =>
+  router.push({ pathname: '/estatisticas/[categoria]', params: { categoria } });
 export default function HomeScreen() {
   const { perfil } = useAuth();
   return (
@@ -100,10 +103,10 @@ export default function HomeScreen() {
         >
           {categories.map((item) => (
             <Pressable
-              key={item.slug}
+              key={item.categoria}
               accessibilityRole="button"
-              accessibilityLabel={item.title}
-              onPress={() => content(item.slug)}
+              accessibilityLabel={`Estatísticas de ${item.title}`}
+              onPress={() => estatisticas(item.categoria)}
               style={({ pressed }) => ({
                 width: 142,
                 minHeight: 126,

@@ -1,0 +1,6 @@
+
+> mapeei@1.0.0 check:source
+> node scripts/check-source.cjs
+
+Sintaxe: 51 arquivos. Imports locais: 170. Assets referenciados: 5. JSONs: OK.
+Isto nao substitui npm run typecheck, compilacao Metro ou testes em aparelho.
